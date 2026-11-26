@@ -165,7 +165,7 @@ vim.api.nvim_create_autocmd('FileType', {
 
     local started = try_start_treesitter(buf, lang)
     if not started then
-      print(('no treesitter highlighting for "%s"'):format(lang))
+      vim.notify(('no treesitter highlighting for "%s"'):format(lang))
     end
   end,
 })

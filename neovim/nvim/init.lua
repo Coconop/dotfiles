@@ -18,6 +18,15 @@ if vim.fn.filereadable(my_local_nvim) == 1 then
     dofile(my_local_nvim)
 end
 
+-- Recognize jinja files
+vim.filetype.add {
+  extension = {
+    jinja = 'jinja',
+    jinja2 = 'jinja',
+    j2 = 'jinja',
+  },
+}
+
 -- To remove a plugin
 -- `:lua vim.pack.update()` to get the list -> spot `not active`
 -- `:lua vim.pack.del({'plug1.nvim', 'plug2-nvim'})`
@@ -503,7 +512,7 @@ local function clear_lsp_log()
 end
 
 -- groovyls is disabled for current workflow but lsp/groovyls exists
-local servers = {'lemminx', 'rust_analyzer', 'clangd', 'lua_ls', 'pyright'}
+local servers = {'lemminx', 'rust_analyzer', 'clangd', 'lua_ls', 'pyright', 'jinja', 'yaml'}
 vim.keymap.set("n", "<leader>lg", function()
     vim.notify("Enabling LSP")
     clear_lsp_log()
