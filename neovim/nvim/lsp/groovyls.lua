@@ -4,7 +4,7 @@ local jar_path = vim.fs.joinpath(home,"git","groovy-language-server","build","li
 return {
     cmd = { "java", "-jar", jar_path },
     filetypes = { "groovy" },
-    root_markers = { "Jenkinsfile", ".git"}
+    root_markers = { "Jenkinsfile", ".git"},
     settings = {
         groovy = {
             -- Path to share library stubs and gdsl

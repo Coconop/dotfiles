@@ -88,7 +88,7 @@ safe_symlink() {
     if [ -e "$TARGET" ] || [ -L "$TARGET" ]; then
         # Check if it's already the correct symlink
         if [ -L "$TARGET" ] && [ "$(readlink "$TARGET")" = "$SOURCE" ]; then
-            echo -e "${Blue}Symlink already exists and points to the correct location.${None}"
+            echo -e "${Blu}Symlink already exists and points to the correct location.${None}"
             return 0
         fi
 

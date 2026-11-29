@@ -13,16 +13,4 @@ return {
     filetypes = { "c", "cpp", "objc", "objcpp", "cuda", "proto" },
 
     root_markers = {"compile_commands.json", "compile_flags.txt", ".git"},
-
-    settings = {
-        clangd = {
-            InlayHints = {
-                Designators = true,
-                Enabled = true,
-                ParameterNames = true,
-                DeducedTypes = true,
-            },
-            fallbackFlags = { "-std=c++20" },
-        },
-    }
 }

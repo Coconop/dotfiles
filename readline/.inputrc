@@ -1,3 +1,5 @@
+$include /etc/inputrc
+
 # Do not ring bell (for ex when there is no completion available)
 set bell-style none
 
@@ -5,7 +7,6 @@ set bell-style none
 set input-meta on
 set output-meta on
 set convert-meta off
-set meta-flag on
 
 # Make it pretty
 set colored-stats On
@@ -25,3 +26,6 @@ set completion-query-items 1000
 
 # Completed names which are symlinks to dir have a slash appended 
 set mark-symlinked-directories on
+
+# Pasted line not running without Enter
+set enable-bracketed-paste on

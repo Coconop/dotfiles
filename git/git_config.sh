@@ -25,6 +25,6 @@ git config --local core.safecrlf false
 
 if ask_for_confirmation "pass is installed and PAT added under git/github/coconop ?"; then
     git config --local credential.username "coconop"
-    git config --local credential.helper '!f() { echo username=coconop; echo password=$(pass git/github/coconop); }; f'
+    git config --local credential.https://github.com.helper '!f() { echo username=coconop; echo password=$(pass git/github/coconop); }; f'
 fi
 

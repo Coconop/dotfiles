@@ -21,7 +21,7 @@ return {
                 venvPath = cfg.venvPath,
                 venv = cfg.venv,
                 extraPaths = cfg.extraPaths,
-                logLevel = "Trace"
+                logLevel = "info"
             },
         },
     },
