@@ -57,9 +57,7 @@ return {
 
     settings = {
         ['rust-analyzer'] = {
-            checkOnSave = {
-                command = "clippy",
-            },
+            check = { command = "clippy", },
             inlayHints = {
                 bindingModeHints = {
                     enable = false,

@@ -5,14 +5,14 @@ source "${SCRIPT_DIR}"/../sourceme.sh
 
 safe_symlink "${SCRIPT_DIR}"/.gitignore_global "${HOME}"/.gitignore_global
 
-echo -e "Setting up global git config"
+echo -e "${Cya}Setting up global git config${None}"
 git config --global core.editor "nvim"
 git config --global core.autocrlf input
 git config --global merge.tool "nvimdiff"
 git config --global merge.conflictStyle "merge"
-git config --global core.excludesFile "${HOME}/".gitignore_global
+git config --global core.excludesFile "${HOME}/.gitignore_global"
 
-echo -e "Setting up local git config"
+echo -e ${Cya}"Setting up local git config${None}"
 # Hey that's me :)
 git config --local user.name "Coconop"
 # I'm anonymous!
