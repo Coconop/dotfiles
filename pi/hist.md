@@ -137,4 +137,40 @@ No auto download from pi
 rsync -avh --progress MY_MOVIE.mkv USER@REMOTE:/mnt/media/movies/
 ```
 
+## Docker gotcha
 
+Docker runs BEFORE ssd mount : nothing is found
+
+```bash
+SYSTEMD_EDITOR=nvim sudo -E systemctl edit docker.service
+```
+
+```
+[Unit]
+RequiresMountsFor=/mnt/media
+```
+
+## Get Wireguard conf
+
+Go to account.protonvpn.com → Downloads → WireGuard configuration (in the sidebar, sometimes under "WireGuard" tab).
+Pick:
+Platform: Router (this gives you a plain .conf file, not a NetworkManager-specific one)
+VPN Server: pick one that supports P2P (Proton labels these with a P2P icon — important for torrenting, and Proton only allows torrenting on P2P-marked servers)
+You can optionally enable NAT-PMP (port forwarding) here too — worth checking if you want better download speeds/seeding, but not required to get started
+Download the .conf file. It'll look like:
+ini
+[Interface]
+PrivateKey = <your private key>
+Address = 10.x.x.x/32
+DNS = 10.x.x.x
+
+[Peer]
+PublicKey = <server public key>
+AllowedIPs = 0.0.0.0/0, ::/0
+Endpoint = <server>.protonvpn.net:51820
+
+Gluetun doesn't consume the file directly — it wants the individual values as environment variables. So once you have this file, you'll pull out:
+
+PrivateKey → WIREGUARD_PRIVATE_KEY
+Address → WIREGUARD_ADDRESSES
+Server hostname/IP from Endpoint

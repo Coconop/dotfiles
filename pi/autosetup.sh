@@ -143,3 +143,13 @@ services:
     #  - 'host.docker.internal:host-gateway'
 EOF
 
+# Tells docker to wait for SSD to mount before launching
+echo -e "${Yel}SYSTEMD_EDITOR=nvim sudo -E systemctl edit docker.service${None}"
+echo -e "${Yel}[Unit]\nRequiresMountsFor=/mnt/media${None}"
+
+sudo mkdir -p /mnt/media/downloads/{complete,incomplete}
+sudo mkdir -p /mnt/media/movies
+sudo mkdir -p /mnt/media/tv
+
+mkdir -p ~/docker/arr-stack/{gluetun,qbittorrent,prowlarr,sonarr,radarr,jellyseerr}
+cd ~/docker/arr-stack
