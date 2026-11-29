@@ -51,3 +51,13 @@ vim.api.nvim_create_autocmd("FileType", {
 	command = "setlocal spell wrap", -- enable both spelling and line wrapping
 })
 
+vim.opt.backupskip:append({ "/dev/shm/*", "*/.password-store/*" })
+vim.api.nvim_create_autocmd({ "BufNewFile", "BufReadPre" }, {
+  group = vim.api.nvim_create_augroup("no_leak", { clear = true }),
+  pattern = { "/dev/shm/*", "/tmp/*", "*.gpg", "*.asc", "*.pem", "*.key", ".env", ".env.*" },
+  callback = function(ev)
+    vim.bo[ev.buf].swapfile = false
+    vim.bo[ev.buf].undofile = false
+    vim.opt.shada = ""   -- no registers/history of secrets
+  end,
+})

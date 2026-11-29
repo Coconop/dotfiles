@@ -47,28 +47,17 @@ vim.opt.shortmess:append("I") -- no intro message on startup
 vim.opt.autoread = true -- auto-reload changes outside of neovim
 
 -- Save 'undo' actions in directory (create it if needed)
-local undodir = vim.fn.expand("~/.config/nvim/undo")
-if vim.fn.isdirectory(undodir) == 0 then
-    vim.fn.mkdir(undodir, "p")
+local state = vim.fn.stdpath("state")
+for _, d in ipairs({ "undo", "swap", "backup" }) do
+  local p = state .. "/" .. d
+  vim.fn.mkdir(p, "p", tonumber("700", 8))
+  vim.uv.fs_chmod(p, tonumber("700", 8))
 end
-vim.opt.undodir = undodir
-vim.opt.undofile = true
-
--- Save swap files in specific directory (create it if needed)
-local swapdir = vim.fn.expand("~/.config/nvim/swap")
-if vim.fn.isdirectory(swapdir) == 0 then
-    vim.fn.mkdir(swapdir, "p")
-end
-vim.opt.directory = swapdir .. '//'
-vim.opt.swapfile = true
-
--- Store backups in specific directory (create if needed)
-local backupdir = vim.fn.expand("~/.config/nvim/backup")
-if vim.fn.isdirectory(backupdir) == 0 then
-    vim.fn.mkdir(backupdir, "p")
-end
-vim.opt.backupdir = backupdir
-vim.opt.backup = true
+vim.opt.undodir   = state .. "/undo"
+vim.opt.directory = state .. "/swap//"
+vim.opt.backupdir = state .. "/backup//"
+vim.opt.undofile  = true
+vim.opt.backup    = false
 
 -- .h file use C filetype instead of C++
 vim.g.c_syntax_for_h = 1
