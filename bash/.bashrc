@@ -102,5 +102,8 @@ fi
 
 
 export NVM_DIR="$HOME/.nvm"
+__node_bin=$(ls -d "$NVM_DIR"/versions/node/v*/bin 2>/dev/null | sort -V | tail -1)
+[ -n "$__node_bin" ] && PATH="$__node_bin:$PATH"   # node stays on PATH for the LSPs started by nvim
+nvm() { unset -f nvm; . "$NVM_DIR/nvm.sh"; . "$NVM_DIR/bash_completion"; nvm "$@"; }
 # [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"

@@ -11,4 +11,5 @@ neovim/nvim/spell
 *.log
 *.netrwhist
 bash/.bash_local.d/*
+bash/.pro_bash/
 *~

@@ -83,7 +83,12 @@ require('mini.align').setup()
 require('mini.splitjoin').setup()
 
 -- Visualize current scope
-require('mini.indentscope').gen_animation.none()
+require('mini.indentscope').setup({
+    draw = {
+        delay = 0,
+        animation = require('mini.indentscope').gen_animation.none()
+    }
+})
 
 -- Highlight known patterns
 local minihip = require('mini.hipatterns')
@@ -310,11 +315,11 @@ require('cscope_maps').setup({
 
 -- Build cscope.files (required to build database)
 vim.keymap.set("n", "<leader>cl", function()
-    local use_fd = vim.fn.executable("fd") == 1 or vim.fn.executable("fdfind") == 1
+    local use_fd = vim.fn.executable("fd") == 1 and "fd" or vim.fn.executable("fdfind") == 1 and "fdfind"
     local cmd
     if use_fd then
         -- List files with fd
-        cmd = 'fd -t f -e c -e h > cscope.files'
+        cmd = use_fd .. ' -t f -e c -e h > cscope.files'
     else
         -- List files with find
         cmd = 'find . -type f \\( -name "*.c" -o -name "*.h" \\) > cscope.files'

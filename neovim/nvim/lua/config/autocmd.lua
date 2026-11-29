@@ -37,16 +37,17 @@ vim.api.nvim_create_autocmd("BufRead", {
 	end,
 })
 
+local cl = vim.api.nvim_create_augroup("active_cursorline", { clear = true })
 -- show cursor line only in active window enable
 vim.api.nvim_create_autocmd({ "WinEnter", "BufEnter" }, {
-	group = vim.api.nvim_create_augroup("active_cursorline", { clear = true }),
+	group = cl,
 	callback = function()
 		vim.opt_local.cursorline = true
 	end,
 })
 
 vim.api.nvim_create_autocmd({ "WinLeave" }, {
-	group = vim.api.nvim_create_augroup("active_cursorline", { clear = true }),
+	group = cl,
 	callback = function()
 		vim.opt_local.cursorline = false
 	end,

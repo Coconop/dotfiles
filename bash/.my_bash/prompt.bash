@@ -88,7 +88,6 @@ __set_bash_prompt()
     # Detect virtual env
     if [[ -n "$VIRTUAL_ENV" ]];
     then
-        local ven_ps1="${HYel}($(basename $VIRTUAL_ENV))${HCya}"
         local ven_ps1="${HYel}(${VIRTUAL_ENV##*/})${HCya}"
     else
         local ven_ps1="-"
@@ -122,7 +121,6 @@ __set_bash_prompt()
 
 # Run command BEFORE displaying the prompt
 # The function shall be the first as it capture '$?'
-PROMPT_COMMAND=__set_bash_prompt
 
 # Append each command to history, clear current session and reloads history
 PROMPT_COMMAND="__set_bash_prompt; history -a; history -n"
