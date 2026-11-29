@@ -16,12 +16,12 @@ return {
             analysis = {
                 autoSearchPaths = true,
                 useLibraryCodeForTypes = true,
-                diagnosticMode = "workspace",
+                diagnosticMode = "openFilesOnly",
                 typeCheckingMode = "standard",
                 venvPath = cfg.venvPath,
                 venv = cfg.venv,
                 extraPaths = cfg.extraPaths,
-                logLevel = "info"
+                logLevel = "error"
             },
         },
     },

@@ -83,10 +83,7 @@ require('mini.align').setup()
 require('mini.splitjoin').setup()
 
 -- Visualize current scope
-require('mini.indentscope').setup({
-    delay = 0,
-    animation = function(n, s) return 0 end
-})
+require('mini.indentscope').gen_animation.none()
 
 -- Highlight known patterns
 local minihip = require('mini.hipatterns')
@@ -313,7 +310,7 @@ require('cscope_maps').setup({
 
 -- Build cscope.files (required to build database)
 vim.keymap.set("n", "<leader>cl", function()
-    local use_fd = vim.fn.system("fd --version > /dev/null 2>&1") == 0
+    local use_fd = vim.fn.executable("fd") == 1 or vim.fn.executable("fdfind") == 1
     local cmd
     if use_fd then
         -- List files with fd
@@ -354,11 +351,13 @@ vim.keymap.set("n", "<leader>cb", function()
     vim.notify("Building cscope database...", vim.log.levels.INFO)
     vim.system({'cscope', '-bqkvR'}, {}, function(result)
         if result.code == 0 then
-            vim.notify("Cscope database built successfully")
+            vim.schedule(function()
+                vim.notify("Cscope database built successfully")
+            end)
         else
-            vim.notify(
-                "Cscope build failed: " .. (result.stderr or ""),
-                vim.log.levels.ERROR)
+            vim.schedule(function()
+                vim.notify( "Cscope build failed: " .. (result.stderr or ""), vim.log.levels.ERROR)
+            end)
         end
     end)
 end, {desc = "[C]scope [b]uild DB"})
@@ -511,7 +510,6 @@ local function clear_lsp_log()
   if f then f:close() end
 end
 
--- groovyls is disabled for current workflow but lsp/groovyls exists
 local servers = {'lemminx', 'rust_analyzer', 'clangd', 'lua_ls', 'pyright', 'jinja', 'yaml'}
 vim.keymap.set("n", "<leader>lg", function()
     vim.notify("Enabling LSP")

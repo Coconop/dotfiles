@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INSTALL_SCRIPT="${SCRIPT_DIR}/install_ts_parser.sh"
+INSTALL_SCRIPT="${SCRIPT_DIR}/../install_ts_parser.sh"
 
 if [ ! -x "$INSTALL_SCRIPT" ]; then
   echo "Error: ${INSTALL_SCRIPT} not found or not executable" >&2
@@ -17,8 +17,8 @@ GRAMMARS=(
   json
   yaml
   toml
-  lua
-  markdown
+  # lua
+  # markdown
   c
   cpp
   html

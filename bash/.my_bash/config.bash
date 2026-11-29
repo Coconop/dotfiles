@@ -21,8 +21,7 @@ export GPG_TTY="$(tty)"
 export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
 
 # Rust
-source "${HOME}/.cargo/env"
-export RUST_SRC_PATH=$(rustc --print sysroot)/lib/rustlib/src/rust/library/
+[ -r ~/.cargo/env ] && . ~/.cargo/env
 
 # Go
 export PATH=${PATH}:/usr/local/go/bin:${HOME}/go/bin

@@ -3,7 +3,7 @@ file_preview='bat -n --color=always --line-range :500 {}'
 show_file_or_dir_preview="if [ -d {} ]; then $dir_preview; else $file_preview; fi"
 
 # Use ripgrep, show hidden files, ignore files from .git/ directories
-export FZF_DEFAULT_COMMAND='rg --hidden --glob "!.git/**"'
+export FZF_DEFAULT_COMMAND='rg --files --hidden --glob "!.git/**"'
 
 # Catppuccin theme
 export FZF_DEFAULT_OPTS=" \

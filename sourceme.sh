@@ -98,12 +98,7 @@ safe_symlink() {
 
         echo -e "${Yel}Backing up existing '$(basename "$TARGET")' to '$(basename "$BACKUP")'${None}"
 
-        # Handle the case where target is a symlink to a non-existent file
-        if [ -L "$TARGET" ] && [ ! -e "$TARGET" ]; then
-            mv "$TARGET" "$BACKUP"
-        else
-            cp -a "$TARGET" "$BACKUP"  # -a preserves permissions and works with directories
-        fi
+        mv "$TARGET" "$BACKUP"
     fi
 
     # Create the symlink

@@ -11,6 +11,7 @@ git config --global core.autocrlf input
 git config --global merge.tool "nvimdiff"
 git config --global merge.conflictStyle "merge"
 git config --global core.excludesFile "${HOME}/.gitignore_global"
+git config --global user.useConfigOnly true
 
 echo -e ${Cya}"Setting up local git config${None}"
 # Hey that's me :)
@@ -25,6 +26,8 @@ git config --local core.safecrlf false
 
 if ask_for_confirmation "pass is installed and PAT added under git/github/coconop ?"; then
     git config --local credential.username "coconop"
-    git config --local credential.https://github.com.helper '!f() { echo username=coconop; echo password=$(pass git/github/coconop); }; f'
+    git config --local --replace-all credential.https://github.com.helper ''   # resets the inherited helpers
+    # Prevent storing from global helper
+    git config --local --add credential.https://github.com.helper '!f() { [ "$1" = get ] || exit 0; echo username=coconop; echo "password=$(pass git/github/coconop)"; }; f'
 fi
 

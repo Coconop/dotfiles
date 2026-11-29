@@ -141,7 +141,7 @@ return {
             else
                 vim.schedule(function()
                     vim.notify(
-                        ('[rust_analyzer] cmd failed with code %d: %s\n%s'):format(output.code, cmd, output.stderr),
+                        ('[rust_analyzer] cmd failed with code %d: %s\n%s'):format(output.code, table.concat(cmd, " "), output.stderr),
                         vim.log.levels.ERROR)
                 end)
             end

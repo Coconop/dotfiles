@@ -1,4 +1,4 @@
-xml_settings = janus and janus.lemminx and janus.lemminx.xml_settings or {}
+local xml_settings = janus and janus.lemminx and janus.lemminx.xml_settings or {}
 
 -- -- TODO
 --         xml_settings = {

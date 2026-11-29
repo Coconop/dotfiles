@@ -89,9 +89,7 @@ export MANROFFOPT="-c"
 
 # Personnal setup
 if [ -d ~/.my_bash ]; then
-    for file in ~/.my_bash/*.bash; do
-        source "$file"
-    done
+    for f in ~/.my_bash/*.bash; do [ -r "$f" ] && . "$f"; done
 fi
 if [ -d ~/.scripts ]; then
     export PATH="$PATH:$HOME/.scripts"
@@ -99,14 +97,10 @@ fi
 
 # Pro setup
 if [ -d ~/.pro_bash ]; then
-    for file in ~/.pro_bash/*.bash; do
-        source "$file"
-    done
+    for f in ~/.pro_bash/*.bash; do [ -r "$f" ] && . "$f"; done
 fi
 
-[ -f ~/.fzf.bash ] && source ~/.fzf.bash
-export FZF_DEFAULT_COMMAND='rg --files --hidden --glob "!.git/**"'
 
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion

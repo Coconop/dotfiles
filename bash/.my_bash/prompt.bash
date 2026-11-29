@@ -11,6 +11,7 @@ export GIT_PS1_SHOWUNTRACKEDFILES=1       # '%'=untracked
 export GIT_PS1_SHOWUPSTREAM="verbose"     # 'u='=no difference, 'u+1'=ahead by 1 commit
 export GIT_PS1_STATESEPARATOR=''          # No space between branch and index status
 export GIT_PS1_DESCRIBE_STYLE="describe"  # detached HEAD style:
+__ps1_ip=$(hostname -I | awk '{print $1}')
 #  contains      relative to newer annotated tag (v1.6.3.2~35)
 #  branch        relative to newer tag or branch (master~4)
 #  describe      relative to older annotated tag (v1.6.3.1-13-gdd42c2f)
@@ -63,12 +64,11 @@ __set_bash_prompt()
         local None=''
     fi
 
-    local ip=$(hostname -I | awk '{print $1}')
     local clr=""
     local time="\t"
     local cur_dir="\w"
     local is_root="\$"
-    local usr="\u@${ip}"
+    local usr="\u@${__ps1_ip}"
     local status="·"
 
     if [[ ${EUID} == 0 ]]; then
@@ -89,6 +89,7 @@ __set_bash_prompt()
     if [[ -n "$VIRTUAL_ENV" ]];
     then
         local ven_ps1="${HYel}($(basename $VIRTUAL_ENV))${HCya}"
+        local ven_ps1="${HYel}(${VIRTUAL_ENV##*/})${HCya}"
     else
         local ven_ps1="-"
     fi
@@ -107,7 +108,7 @@ __set_bash_prompt()
     else
         local ssh_ps1="@"
     fi
-    usr="\u${ssh_ps1}${ip}"
+    usr="\u${ssh_ps1}${__ps1_ip}"
 
     local PreGitPS1="${clr}[${usr}][${aws_ps1}${HBlu}${time}${clr}]${ven_ps1}[${Whi}${cur_dir}${clr}]("
 
@@ -124,4 +125,4 @@ __set_bash_prompt()
 PROMPT_COMMAND=__set_bash_prompt
 
 # Append each command to history, clear current session and reloads history
-PROMPT_COMMAND="$PROMPT_COMMAND;history -a; history -c; history -r";
+PROMPT_COMMAND="__set_bash_prompt; history -a; history -n"

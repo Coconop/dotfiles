@@ -149,9 +149,6 @@ vim.api.nvim_create_autocmd('FileType', {
     -- Exit early on non-file buffers (pickers, terminal, quickfix, etc)
     if vim.bo[buf].buftype ~= '' then return end
 
-    -- always kill legacy syntax — never let it silently take over
-    vim.bo[buf].syntax = 'OFF'
-
     if file_too_big(buf) then
       vim.b[buf].large_buf = true
       vim.cmd('NoMatchParen')
@@ -165,7 +162,7 @@ vim.api.nvim_create_autocmd('FileType', {
 
     local started = try_start_treesitter(buf, lang)
     if not started then
-      vim.notify(('no treesitter highlighting for "%s"'):format(lang))
+      vim.notify(('no treesitter highlighting for "%s"'):format(lang), vim.log.levels.DEBUG)
     end
   end,
 })
@@ -271,7 +268,7 @@ local function set_diagnostics(output)
                     vim.api.nvim_buf_get_lines(
                         buf, d.lnum, d.lnum + 1, false)[1] or ""
                 -- find first non-space, convert to 0-indexed
-                local col = line_content:find("%S") - 1
+                local col = (line_content:find("%S") or 1)- 1
                 table.insert(diagnostics_by_buf[buf], {
                     lnum     = d.lnum,
                     col      = col,
@@ -342,13 +339,13 @@ vim.keymap.set("n", "<leader>ltc", function()
             end
             -- send accumulated output to process
             set_diagnostics(table.concat(output_lines, "\n"))
+            vim.diagnostic.enable(true)
+            vim.diagnostic.config({ virtual_text = false })
+            vim.diagnostic.config({ virtual_lines = true })
+            vim.diagnostic.jump({count=1, float=true})
         end,
     })
 
-    vim.diagnostic.enable(true)
-    vim.diagnostic.config({ virtual_text = false })
-    vim.diagnostic.config({ virtual_lines = true })
-    vim.diagnostic.jump({count=1, float=true})
 
 end, { desc = "[L]in[t]: [C]odeNarc"})
 
@@ -359,7 +356,6 @@ vim.keymap.set("n", "<leader>ltj", function()
   local jenkins_url = os.getenv("JENKINS_URL")
   local jenkins_usr = os.getenv("JENKINS_USER_ID")
   local jenkins_api_tok = os.getenv("JENKINS_API_TOKEN")
-  local jenkins_auth = jenkins_usr .. ":" .. jenkins_api_tok
   if not jenkins_url then
     vim.notify("JENKINS_URL not set", vim.log.levels.ERROR)
     return
@@ -372,6 +368,7 @@ vim.keymap.set("n", "<leader>ltj", function()
     vim.notify("JENKINS_API_TOKEN not set", vim.log.levels.ERROR)
     return
   end
+  local jenkins_auth = jenkins_usr .. ":" .. jenkins_api_tok
 
   local bufnr = vim.api.nvim_get_current_buf()
   local file = vim.api.nvim_buf_get_name(bufnr)

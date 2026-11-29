@@ -2,6 +2,8 @@ return {
     cmd = {
         "clangd",
         "--background-index",
+        "--background-index-priority=low",
+        "-j=4",
         "--clang-tidy",
         "--header-insertion=iwyu",
         "--all-scopes-completion",
