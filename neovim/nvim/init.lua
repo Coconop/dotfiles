@@ -12,6 +12,8 @@ require("config.keymaps")
 require("config.autocmd")
 -- Plugin replacement
 require("noplugin")
+-- Custom keys and function for PR comments
+require("pr_comments")
 -- Local config (unversionned) to load if exists
 local my_local_nvim = vim.fn.expand("~/.my_local_nvim.lua")
 if vim.fn.filereadable(my_local_nvim) == 1 then
@@ -51,9 +53,8 @@ vim.pack.add({
     -- Colorscheme collection
     'https://github.com/EdenEast/nightfox.nvim', -- nordfox <3
     'https://github.com/neanias/everforest-nvim',
-
-    ---- Testing
-    'https://github.com/CoreyKaylor/diffbandit.nvim',
+    -- AI
+    'https://github.com/nickjvandyke/opencode.nvim'
 
     -- nvim-treesitter is archived but nvim 0.12+ has native treesitter hl
     -- If language is not present, use tree-sitter-cli (cargo)
@@ -259,6 +260,8 @@ require('mini.clue').setup({
 
 ------ FZF-LUA--- --------------------------------------------------------------
 local fzf = require('fzf-lua')
+fzf.setup({})
+fzf.register_ui_select()
 if vim.fn.has('win32') == 1 then
     fzf.setup({
         -- Try to avoid some process spawn (slow on windows)
@@ -549,8 +552,25 @@ vim.api.nvim_create_autocmd("BufReadPost", {
   callback = function() require("crates").setup({}) end,
 })
 
---- Diff -----------------------------------------------------------------------
-require("diffbandit").setup()
+
+------ AI ---------------------------------------------------------------------
+vim.g.opencode_opts = {}
+
+local oc = require("opencode")
+
+-- Chose between pre-defined prompts
+vim.keymap.set({"n", "x"}, "<leader>op", oc.select, { desc = "opencode prompt" })
+
+-- Send prompt with context visually selected
+vim.keymap.set({ "n", "x" }, "<leader>oa", function() oc.ask("@this: ") end, { desc = "opencode ask" })
+
+-- Chose other context
+local ctxs = { "@buffer", "@buffers", "@diagnostics", "@quickfix", "@marks", "@visible" }
+vim.keymap.set("n", "<leader>oc", function()
+  vim.ui.select(ctxs, { prompt = "Context: " }, function(c)
+    if c then oc.ask(c .. ": ") end
+  end)
+end, { desc = "opencode context ask" })
 
 --- Tweaks ---------------------------------------------------------------------
 --- Fix shell commands for Windows
