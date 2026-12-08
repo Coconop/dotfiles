@@ -1,41 +1,21 @@
 #!/usr/bin/env bash
 # Pick an open PR of this repo (you = author or reviewer) with fzf, check it
 # out in a temporary worktree, select its comments file for the nvim plugin,
-# then open nvim with the changed files (vs merge-base) in the quickfix list.
+# fetch existing comment threads, then open nvim with the changed files
+# (vs merge-base) in the quickfix list.
 # Bitbucket Data Center REST API only.
 #
 # Usage: review-pr.sh [PR_ID]      (run from inside a clone of the repo)
-# Env (required): BB_URL    base URL, e.g. https://bitbucket.example.com
-#                 BB_TOKEN  personal access token (Repository read)
-# Env (optional): BB_REMOTE   git remote of the repo         (default: origin)
-#                 REVIEW_TMP  parent dir of the worktrees    (default: $TMPDIR or /tmp)
+# Env:   see review-lib.sh, plus (optional)
+#        REVIEW_TMP  parent dir of the worktrees (default: $TMPDIR or /tmp)
 set -euo pipefail
-
-die() { echo "review-pr: $*" >&2; exit 1; }
-for c in curl jq fzf git nvim; do command -v "$c" >/dev/null || die "missing command: $c"; done
-for v in BB_URL BB_TOKEN; do [[ -n ${!v-} ]] || die "missing env: $v"; done
+here=$(dirname "$(readlink -f "$0")")
+. "$here/review-lib.sh"
+need curl jq fzf git nvim
 remote=${BB_REMOTE:-origin}
 
-# Token goes through a config on a pipe: never in argv (ps) nor on disk
-api() { # METHOD PATH [curl args...]
-  local m=$1 p=$2; shift 2
-  curl -sS --fail-with-body -X "$m" -H 'Accept: application/json' \
-    -K <(printf 'header = "Authorization: Bearer %s"\n' "$BB_TOKEN") \
-    "$@" "${BB_URL%/}/rest/api/1.0$p"
-}
-paged() { # PATH?query  -> one JSON value per line
-  local start=0 page
-  while :; do
-    page=$(api GET "$1&limit=100&start=$start")
-    jq -c '.values[]' <<<"$page"
-    [[ $(jq -r .isLastPage <<<"$page") == true ]] && break
-    start=$(jq -r .nextPageStart <<<"$page")
-  done
-}
-
 top=$(git rev-parse --show-toplevel) || die 'not in a git repo'
-url=$(git -C "$top" remote get-url "$remote")
-url=${url%.git}; repo=${url##*/}; url=${url%/*}; proj=${url##*/}   # …/PROJ/repo(.git)
+IFS=/ read -r proj repo <<<"$(remote_repo "$top")"
 
 # --- 1. PRs where I am author or reviewer, in this repo
 # id <TAB> from ref <TAB> to ref <TAB> head sha <TAB> author <TAB> title
@@ -80,6 +60,7 @@ cf=${XDG_STATE_HOME:-$HOME/.local/state}/review/$proj-$repo-pr$id
 mkdir -p "${cf%/*}"
 [[ -e $cf ]] || printf '# PR %s\n# REPO %s/%s\n' "$id" "$proj" "$repo" >"$cf"
 echo "comments: $cf" >&2
+"$here/review-fetch.sh" "$cf" || echo "warning: could not fetch existing comments" >&2
 
 # --- 4. review in nvim: changed files in the quickfix list, <leader>rd toggles the diff
 echo "worktree: $wt" >&2
