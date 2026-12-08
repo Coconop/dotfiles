@@ -85,5 +85,5 @@ echo "comments: $cf" >&2
 
 # --- 4. review in nvim: changed files in the quickfix list, <leader>rd toggles the diff
 echo "worktree: $wt" >&2
-echo "post with: review-post.sh '$cf'" >&2
+echo "post with: bkt_pr_comment.sh '$cf'" >&2
 exec nvim -c "ReviewFiles $base"
