@@ -2,10 +2,10 @@
 # Post review comments as inline comments in the PR's Diff tab.
 # Bitbucket Data Center REST API only.
 #
-# Usage: bkt_pr_comment.sh [-n] [COMMENTS_FILE]
+# Usage: review-post.sh [-n] [COMMENTS_FILE]
 #   -n             dry run: print the requests, post nothing
 #   COMMENTS_FILE  default: the file currently selected in the nvim plugin
-# Env (required): BB_URL, BB_TOKEN  (see bkt_pr_review.sh)
+# Env (required): BB_URL, BB_TOKEN  (see review-pr.sh)
 # Env (optional): BB_REMOTE (default: origin), used only if there is no '# REPO' header
 #
 # File format:  # PR <id>                 (required)
@@ -14,7 +14,7 @@
 # A posted line is rewritten as '# posted <comment id> <line>': re-runs skip it.
 set -euo pipefail
 
-die() { echo "bkt_pr_comment: $*" >&2; exit 1; }
+die() { echo "review-post: $*" >&2; exit 1; }
 for c in curl jq; do command -v "$c" >/dev/null || die "missing command: $c"; done
 for v in BB_URL BB_TOKEN; do [[ -n ${!v-} ]] || die "missing env: $v"; done
 

@@ -4,14 +4,14 @@
 # then open nvim with the changed files (vs merge-base) in the quickfix list.
 # Bitbucket Data Center REST API only.
 #
-# Usage: bkt_pr_review.sh [PR_ID]      (run from inside a clone of the repo)
+# Usage: review-pr.sh [PR_ID]      (run from inside a clone of the repo)
 # Env (required): BB_URL    base URL, e.g. https://bitbucket.example.com
 #                 BB_TOKEN  personal access token (Repository read)
 # Env (optional): BB_REMOTE   git remote of the repo         (default: origin)
 #                 REVIEW_TMP  parent dir of the worktrees    (default: $TMPDIR or /tmp)
 set -euo pipefail
 
-die() { echo "bkt_pr_review: $*" >&2; exit 1; }
+die() { echo "review-pr: $*" >&2; exit 1; }
 for c in curl jq fzf git nvim; do command -v "$c" >/dev/null || die "missing command: $c"; done
 for v in BB_URL BB_TOKEN; do [[ -n ${!v-} ]] || die "missing env: $v"; done
 remote=${BB_REMOTE:-origin}
@@ -75,15 +75,13 @@ fi
 cd "$wt"
 base=$(git merge-base "refs/review/$id/to" HEAD)
 
-# --- 3. comments file (outside /tmp: survives reboot); make the nvim plugin use it
+# --- 3. comments file (outside /tmp: survives reboot), handed to the nvim plugin below
 cf=${XDG_STATE_HOME:-$HOME/.local/state}/review/$proj-$repo-pr$id
 mkdir -p "${cf%/*}"
 [[ -e $cf ]] || printf '# PR %s\n# REPO %s/%s\n' "$id" "$proj" "$repo" >"$cf"
-state=${XDG_STATE_HOME:-$HOME/.local/state}/nvim/review-notes-file
-mkdir -p "${state%/*}" && printf '%s\n' "$cf" >"$state"
 echo "comments: $cf" >&2
 
 # --- 4. review in nvim: changed files in the quickfix list, <leader>rd toggles the diff
 echo "worktree: $wt" >&2
-echo "post with: bkt_pr_comment.sh '$cf'" >&2
-exec nvim -c "ReviewFiles $base"
+echo "post with: review-post.sh '$cf'" >&2
+exec nvim -c "ReviewFile $cf" -c "ReviewFiles $base"

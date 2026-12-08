@@ -1,9 +1,10 @@
+-- ~/.config/nvim/plugin/review-notes.lua
 -- Review comments, one per line, in quickfix format:  path:line: comment
 -- Paths are relative to the buffer's git toplevel.
 -- The comments file is chosen with <leader>rf and remembered across restarts
--- (stored in stdpath('state')/pr_comments-file).
+-- (stored in stdpath('state')/review-notes-file).
 
-local state = vim.fn.stdpath('state') .. '/pr_comments-file'
+local state = vim.fn.stdpath('state') .. '/review-notes-file'
 local file --- @type string? current comments file (absolute)
 
 local function err(msg) vim.notify('review: ' .. msg, vim.log.levels.ERROR) end
@@ -65,10 +66,22 @@ vim.keymap.set('n', '<leader>rf', function()
   end)
 end, { desc = 'Review: choose comments file' })
 
+-- Same, non-interactive (file must exist), for scripts:  nvim -c 'ReviewFile <path>'
+-- Without argument: show the current file and where it is remembered.
+vim.api.nvim_create_user_command('ReviewFile', function(o)
+  if o.args == '' then
+    return vim.notify(('review: file = %s (remembered in %s)'):format(current() or '(none)', state))
+  end
+  local path = vim.fn.fnamemodify(vim.fs.normalize(o.args), ':p')
+  if not vim.uv.fs_stat(path) then return err('no such file: ' .. path) end
+  file = path
+  save()
+end, { nargs = '?', complete = 'file', desc = 'Review: use this comments file' })
+
 -- Comment the current line (fails if no comments file chosen)
 vim.keymap.set('n', '<leader>rc', function()
   local cf = current()
-  if not cf then return err('no comments file, choose one with <leader>rf') end
+  if not cf then return err(('no comments file (%s), choose one with <leader>rf'):format(file or state)) end
   local top = repo()
   if not top then return err('not in a git repo') end
   local name = vim.api.nvim_buf_get_name(0)
